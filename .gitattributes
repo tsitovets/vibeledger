@@ -1,0 +1,14 @@
+# Normalize text files to LF in the repository
+* text=auto eol=lf
+
+# The wrapper script must stay LF, or it breaks on Linux/macOS/CI
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+
+# Never line-ending-convert binaries
+*.jar binary
+*.jks binary
+*.keystore binary
+*.ttf binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,219 @@
+<resources>
+    <string name="app_name">VibeLedger</string>
+
+    <!-- Навигация -->
+    <string name="nav_overview">Обзор</string>
+    <string name="nav_expenses">Расходы</string>
+    <string name="nav_income">Доходы</string>
+    <string name="nav_charts">Графики</string>
+
+    <!-- Вкладка графиков -->
+    <string name="charts_expense_pie_title">Структура расходов</string>
+    <string name="charts_expense_pie_subtitle">Доля трат по категориям</string>
+    <string name="charts_tap_slice_hint">Нажмите на сектор или категорию для деталей</string>
+    <string name="charts_total_spent">Всего потрачено</string>
+    <string name="charts_cash_flow_title">Доходы и расходы</string>
+    <string name="charts_income_pie_title">Источники дохода</string>
+    <string name="charts_empty_title">Нет данных для графиков</string>
+    <string name="charts_empty_subtitle">Добавьте расход, чтобы увидеть круговую диаграмму по категориям.</string>
+
+    <!-- Баланс и сводка -->
+    <string name="net_balance_label">Баланс</string>
+    <string name="total_income_label">Общий доход</string>
+    <string name="total_expenses_label">Общие расходы</string>
+    <string name="status_surplus">Профицит</string>
+    <string name="status_deficit">Дефицит</string>
+    <string name="status_balanced">Баланс</string>
+    <string name="savings_rate_label">%1$d%% накоплено</string>
+    <string name="action_add_expense">Добавить расход</string>
+    <string name="action_add_income">Добавить доход</string>
+
+    <!-- Фильтры периода -->
+    <string name="filter_all_time">За всё время</string>
+    <string name="filter_this_month">Этот месяц</string>
+    <string name="filter_this_week">Эта неделя</string>
+    <string name="filter_custom_range">Выбрать период</string>
+    <string name="filter_all_categories">Все</string>
+    <string name="period_day">День</string>
+    <string name="period_week">Неделя</string>
+    <string name="period_month">Месяц</string>
+    <string name="period_year">Год</string>
+    <string name="period_custom">Выбрать период</string>
+    <string name="period_all">Все время</string>
+    <string name="dialog_date_range_title">Выберите период</string>
+    <string name="action_apply">Применить</string>
+    <string name="cd_custom_range">Выбрать произвольный период в календаре</string>
+    <string name="cd_previous_period">Предыдущий период</string>
+    <string name="cd_next_period">Следующий период</string>
+
+    <!-- Разделы и диаграммы -->
+    <string name="section_breakdown">По категориям</string>
+    <string name="section_recent_activity">Последняя активность</string>
+    <string name="section_expense_history">История расходов</string>
+    <string name="section_income_history">История доходов</string>
+    <string name="entries_count">%1$d зап.</string>
+    <string name="no_category_data">Добавьте записи, чтобы увидеть диаграмму по категориям.</string>
+
+    <!-- Формы и пользовательские категории -->
+    <string name="field_select_category">Выберите категорию</string>
+    <string name="action_add_custom_category">Категория</string>
+    <string name="dialog_custom_category_title">Новая категория</string>
+    <string name="field_category_name">Название категории</string>
+    <string name="field_category_name_placeholder">Например: Подписки, Питомцы…</string>
+    <string name="error_empty_category_name">Введите название категории</string>
+    <string name="field_choose_icon">Выберите иконку</string>
+    <string name="field_choose_color">Выберите цвет</string>
+    <string name="action_create_category">Создать</string>
+    <string name="section_my_custom_categories">Мои категории</string>
+    <string name="msg_category_created">Категория создана</string>
+    <string name="msg_category_renamed">Название категории обновлено</string>
+    <string name="msg_category_deleted_expense">Категория удалена · баланс перенесён в «Другое»</string>
+    <string name="msg_category_deleted_income">Категория удалена · баланс перенесён в «Другое»</string>
+    <string name="action_manage_categories">Управление</string>
+    <string name="dialog_manage_categories_title">Категории</string>
+    <string name="dialog_rename_category_title">Изменить название</string>
+    <string name="hint_category_delete_expense">При удалении категории её баланс переносится в «Другое».</string>
+    <string name="hint_category_delete_income">При удалении категории её баланс переносится в «Другое».</string>
+    <string name="label_category_protected">Обязательная · нельзя удалить</string>
+    <string name="label_category_custom">Своя категория</string>
+    <string name="label_category_standard">Стандартная</string>
+    <string name="action_done">Готово</string>
+    <string name="cd_protected_category">Обязательная категория</string>
+    <string name="cd_rename_category">Переименовать категорию</string>
+    <string name="field_amount">Сумма</string>
+    <string name="field_amount_placeholder">0.00</string>
+    <string name="field_note">Заметка (необязательно)</string>
+    <string name="field_note_placeholder">Кофе, зарплата, продукты…</string>
+    <string name="field_date">Дата</string>
+    <string name="field_time">Время</string>
+    <string name="dialog_time_picker_title">Выберите время</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_update">Обновить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_undo">Вернуть</string>
+    <string name="error_invalid_amount">Введите корректную сумму больше нуля</string>
+    <string name="sheet_title_add_expense">Новый расход</string>
+    <string name="sheet_title_add_income">Новый доход</string>
+    <string name="sheet_title_edit">Редактировать запись</string>
+    <string name="msg_transaction_saved">Сохранено в локальный учёт</string>
+    <string name="msg_transaction_deleted">Запись удалена</string>
+
+    <!-- Пустые состояния -->
+    <string name="empty_overview_title">Учёт готов к работе</string>
+    <string name="empty_overview_subtitle">Записывайте доходы и расходы локально на устройстве — баланс обновляется автоматически.</string>
+    <string name="empty_expenses_title">Пока нет расходов</string>
+    <string name="empty_expenses_subtitle">Добавляйте расходы на вкладке «Обзор», и они появятся здесь.</string>
+    <string name="empty_income_title">Пока нет доходов</string>
+    <string name="empty_income_subtitle">Добавляйте доходы на вкладке «Обзор», и они появятся здесь.</string>
+
+    <!-- Категории расходов -->
+    <string name="cat_exp_other">Другое</string>
+
+    <!-- Категории доходов -->
+    <string name="cat_inc_other">Другое</string>
+
+    <!-- Доступность -->
+    <string name="cd_empty_ledger">Иллюстрация финансового дерева с монетами, домом и кристаллами</string>
+    <string name="cd_delete_transaction">Удалить запись</string>
+    <string name="cd_delete_category">Удалить категорию</string>
+    <string name="cd_edit_transaction">Редактировать запись</string>
+    <string name="cd_quick_add">Добавить новую запись</string>
+    <string name="cd_date_picker">Выбрать дату записи</string>
+    <string name="cd_time_picker">Выбрать время записи</string>
+    <string name="cd_category_icon">Иконка категории %1$s</string>
+    <string name="cd_open_menu">Открыть меню</string>
+
+    <!-- Меню и резервное копирование -->
+    <string name="menu_title_data">Резервная копия</string>
+    <string name="menu_subtitle_local">Локальная база SQLite · %1$d зап.</string>
+    <string name="menu_export_db">Экспортировать базу данных</string>
+    <string name="menu_export_db_sub">Сохранить файл резервной копии (.json)</string>
+    <string name="menu_import_db">Импортировать базу данных</string>
+    <string name="menu_import_db_sub">Восстановить данные из файла (.json)</string>
+    <string name="msg_export_success">База данных успешно экспортирована</string>
+    <string name="msg_export_error">Не удалось экспортировать базу данных</string>
+    <string name="msg_import_success">Восстановлено записей: %1$d</string>
+    <string name="msg_import_invalid">Неверный или повреждённый файл резервной копии</string>
+    <string name="dialog_import_title">Импорт базы данных</string>
+    <string name="dialog_import_summary">В файле найдено операций: %1$d и пользовательских категорий: %2$d. Текущие данные будут заменены данными из файла.</string>
+    <string name="action_import_replace">Восстановить</string>
+
+    <!-- Безопасность и вход -->
+    <string name="menu_title_security">Безопасность</string>
+    <string name="menu_set_password">Установить пароль</string>
+    <string name="menu_set_password_sub">Защитить вход паролем и биометрией</string>
+    <string name="menu_change_password">Изменить пароль</string>
+    <string name="menu_change_password_sub">Обновить пароль для входа</string>
+    <string name="menu_remove_password">Удалить пароль</string>
+    <string name="menu_remove_password_sub">Отключить защиту входа</string>
+    <string name="menu_biometric_login">Вход по биометрии</string>
+    <string name="menu_biometric_login_sub">Отпечаток пальца или лицо</string>
+    <string name="menu_lock_now">Заблокировать сейчас</string>
+    <string name="menu_lock_now_sub">Закрыть доступ до повторного входа</string>
+    <string name="dialog_set_password_title">Установить пароль</string>
+    <string name="dialog_change_password_title">Изменить пароль</string>
+    <string name="dialog_remove_password_title">Удалить пароль</string>
+    <string name="dialog_remove_password_subtitle">Введите текущий пароль, чтобы отключить защиту входа и биометрию.</string>
+    <string name="field_current_password">Текущий пароль</string>
+    <string name="field_new_password">Пароль</string>
+    <string name="field_confirm_password">Повторите пароль</string>
+    <string name="hint_password_min_length">Минимум 4 символа</string>
+    <string name="hint_biometric_unavailable">Биометрия не настроена на устройстве</string>
+    <string name="error_password_too_short">Пароль должен содержать минимум 4 символа</string>
+    <string name="error_passwords_mismatch">Пароли не совпадают</string>
+    <string name="error_wrong_password">Неверный пароль</string>
+    <string name="msg_password_set">Пароль для входа установлен</string>
+    <string name="msg_password_changed">Пароль успешно обновлён</string>
+    <string name="msg_password_removed">Защита паролем удалена</string>
+    <string name="msg_biometric_enabled">Вход по биометрии включён</string>
+    <string name="msg_biometric_disabled">Вход по биометрии выключен</string>
+    <string name="lock_screen_subtitle">Введите пароль или используйте биометрию</string>
+    <string name="lock_screen_password_only_subtitle">Введите пароль для доступа к финансам</string>
+    <string name="action_unlock">Войти</string>
+    <string name="action_unlock_biometric">Войти по биометрии</string>
+    <string name="biometric_prompt_title">Вход в VibeLedger</string>
+    <string name="biometric_prompt_subtitle">Подтвердите личность для доступа к учёту</string>
+    <string name="biometric_prompt_negative">Ввести пароль</string>
+    <string name="biometric_invalidated_message">Биометрия на устройстве изменилась. Войдите по паролю, чтобы снова включить её.</string>
+    <string name="biometric_crypto_error">Не удалось подтвердить биометрический ключ. Используйте пароль.</string>
+    <string name="cd_toggle_password_visibility">Показать или скрыть пароль</string>
+    <string name="cd_lock_badge">Значок защиты приложения</string>
+
+    <!-- Язык -->
+    <string name="menu_title_language">Язык</string>
+    <string name="menu_app_language">Язык приложения</string>
+    <string name="lang_russian">Русский</string>
+    <string name="lang_english">English</string>
+    <string name="cd_app_language">Выбор языка приложения</string>
+
+    <!-- Темы оформления -->
+    <string name="menu_title_theme">Тема оформления</string>
+    <string name="theme_standard">Стандартная</string>
+    <string name="theme_standard_sub">Светлая изумрудная палитра</string>
+    <string name="theme_sky_orange">Голубая и оранжевая</string>
+    <string name="theme_sky_orange_sub">Светлая палитра с голубым и оранжевым</string>
+    <string name="theme_ocean_breeze">Лазурный бриз</string>
+    <string name="theme_ocean_breeze_sub">Светлая лазурно-бирюзовая палитра</string>
+    <string name="cd_app_theme">Выбор темы оформления</string>
+
+    <!-- Версия и диагностика -->
+    <string name="menu_version_badge">v%1$s</string>
+    <string name="menu_app_version_full">Версия %1$s (%2$d)</string>
+    <string name="menu_title_diagnostics">Диагностика</string>
+    <string name="menu_error_log">Журнал ошибок</string>
+    <string name="menu_error_log_empty_sub">Ошибок и сбоев не зафиксировано</string>
+    <string name="menu_error_log_size_sub">Просмотр, копирование · %1$s</string>
+    <string name="menu_export_log">Экспортировать журнал</string>
+    <string name="menu_export_log_sub">Сохранить отчёт в файл (.txt)</string>
+    <string name="dialog_error_log_title">Журнал ошибок</string>
+    <string name="dialog_error_log_empty">Сбоев и ошибок не зафиксировано. При падении или ошибке технический отчёт сохранится здесь локально (без финансовых сумм и заметок).</string>
+    <string name="action_copy">Скопировать</string>
+    <string name="action_export">В файл</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="msg_log_copied">Журнал скопирован в буфер обмена</string>
+    <string name="msg_log_exported">Журнал ошибок сохранён</string>
+    <string name="msg_log_export_error">Не удалось сохранить журнал ошибок</string>
+    <string name="msg_log_cleared">Журнал ошибок очищен</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "VibeLedger",
+  "description": "Personal expense and income tracker with local Room storage, category breakdowns, and live balance insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

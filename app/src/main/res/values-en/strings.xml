@@ -1,0 +1,219 @@
+<resources>
+    <string name="app_name">VibeLedger</string>
+
+    <!-- Navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_expenses">Expenses</string>
+    <string name="nav_income">Income</string>
+    <string name="nav_charts">Charts</string>
+
+    <!-- Charts tab -->
+    <string name="charts_expense_pie_title">Expense breakdown</string>
+    <string name="charts_expense_pie_subtitle">Spending share by category</string>
+    <string name="charts_tap_slice_hint">Tap a slice or category for details</string>
+    <string name="charts_total_spent">Total spent</string>
+    <string name="charts_cash_flow_title">Income &amp; expenses</string>
+    <string name="charts_income_pie_title">Income sources</string>
+    <string name="charts_empty_title">No chart data yet</string>
+    <string name="charts_empty_subtitle">Add an expense to see the category breakdown chart.</string>
+
+    <!-- Balance & summary -->
+    <string name="net_balance_label">Balance</string>
+    <string name="total_income_label">Total income</string>
+    <string name="total_expenses_label">Total expenses</string>
+    <string name="status_surplus">Surplus</string>
+    <string name="status_deficit">Deficit</string>
+    <string name="status_balanced">Balanced</string>
+    <string name="savings_rate_label">%1$d%% saved</string>
+    <string name="action_add_expense">Add expense</string>
+    <string name="action_add_income">Add income</string>
+
+    <!-- Period filters -->
+    <string name="filter_all_time">All time</string>
+    <string name="filter_this_month">This month</string>
+    <string name="filter_this_week">This week</string>
+    <string name="filter_custom_range">Custom range</string>
+    <string name="filter_all_categories">All</string>
+    <string name="period_day">Day</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+    <string name="period_custom">Custom range</string>
+    <string name="period_all">All time</string>
+    <string name="dialog_date_range_title">Select period</string>
+    <string name="action_apply">Apply</string>
+    <string name="cd_custom_range">Pick a custom date range</string>
+    <string name="cd_previous_period">Previous period</string>
+    <string name="cd_next_period">Next period</string>
+
+    <!-- Sections & charts -->
+    <string name="section_breakdown">By category</string>
+    <string name="section_recent_activity">Recent activity</string>
+    <string name="section_expense_history">Expense history</string>
+    <string name="section_income_history">Income history</string>
+    <string name="entries_count">%1$d items</string>
+    <string name="no_category_data">Add entries to see the category breakdown chart.</string>
+
+    <!-- Forms & custom categories -->
+    <string name="field_select_category">Select category</string>
+    <string name="action_add_custom_category">Category</string>
+    <string name="dialog_custom_category_title">New category</string>
+    <string name="field_category_name">Category name</string>
+    <string name="field_category_name_placeholder">e.g. Subscriptions, Pets…</string>
+    <string name="error_empty_category_name">Enter a category name</string>
+    <string name="field_choose_icon">Choose icon</string>
+    <string name="field_choose_color">Choose color</string>
+    <string name="action_create_category">Create</string>
+    <string name="section_my_custom_categories">My categories</string>
+    <string name="msg_category_created">Category created</string>
+    <string name="msg_category_renamed">Category name updated</string>
+    <string name="msg_category_deleted_expense">Category deleted · balance moved to \"Other\"</string>
+    <string name="msg_category_deleted_income">Category deleted · balance moved to \"Other\"</string>
+    <string name="action_manage_categories">Manage</string>
+    <string name="dialog_manage_categories_title">Categories</string>
+    <string name="dialog_rename_category_title">Rename category</string>
+    <string name="hint_category_delete_expense">Deleting a category moves its balance to \"Other\".</string>
+    <string name="hint_category_delete_income">Deleting a category moves its balance to \"Other\".</string>
+    <string name="label_category_protected">Default · cannot be deleted</string>
+    <string name="label_category_custom">Custom category</string>
+    <string name="label_category_standard">Default</string>
+    <string name="action_done">Done</string>
+    <string name="cd_protected_category">Protected category</string>
+    <string name="cd_rename_category">Rename category</string>
+    <string name="field_amount">Amount</string>
+    <string name="field_amount_placeholder">0.00</string>
+    <string name="field_note">Note (optional)</string>
+    <string name="field_note_placeholder">Coffee, salary, groceries…</string>
+    <string name="field_date">Date</string>
+    <string name="field_time">Time</string>
+    <string name="dialog_time_picker_title">Select time</string>
+    <string name="action_save">Save</string>
+    <string name="action_update">Update</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_undo">Undo</string>
+    <string name="error_invalid_amount">Enter a valid amount greater than zero</string>
+    <string name="sheet_title_add_expense">New expense</string>
+    <string name="sheet_title_add_income">New income</string>
+    <string name="sheet_title_edit">Edit entry</string>
+    <string name="msg_transaction_saved">Saved to local ledger</string>
+    <string name="msg_transaction_deleted">Entry deleted</string>
+
+    <!-- Empty states -->
+    <string name="empty_overview_title">Ledger ready</string>
+    <string name="empty_overview_subtitle">Track your income and expenses locally on this device — balance updates automatically.</string>
+    <string name="empty_expenses_title">No expenses yet</string>
+    <string name="empty_expenses_subtitle">Add expenses on the Overview tab and they will appear here.</string>
+    <string name="empty_income_title">No income yet</string>
+    <string name="empty_income_subtitle">Add income on the Overview tab and they will appear here.</string>
+
+    <!-- Expense categories -->
+    <string name="cat_exp_other">Other</string>
+
+    <!-- Income categories -->
+    <string name="cat_inc_salary">Other</string>
+
+    <!-- Accessibility -->
+    <string name="cd_empty_ledger">Illustration of a financial tree with coins, a house, and crystals</string>
+    <string name="cd_delete_transaction">Delete entry</string>
+    <string name="cd_delete_category">Delete category</string>
+    <string name="cd_edit_transaction">Edit entry</string>
+    <string name="cd_quick_add">Add new entry</string>
+    <string name="cd_date_picker">Select entry date</string>
+    <string name="cd_time_picker">Select entry time</string>
+    <string name="cd_category_icon">%1$s category icon</string>
+    <string name="cd_open_menu">Open menu</string>
+
+    <!-- Menu & backup -->
+    <string name="menu_title_data">Backup</string>
+    <string name="menu_subtitle_local">Local SQLite database · %1$d items</string>
+    <string name="menu_export_db">Export database</string>
+    <string name="menu_export_db_sub">Save backup file (.json)</string>
+    <string name="menu_import_db">Import database</string>
+    <string name="menu_import_db_sub">Restore data from file (.json)</string>
+    <string name="msg_export_success">Database exported successfully</string>
+    <string name="msg_export_error">Failed to export database</string>
+    <string name="msg_import_success">Entries restored: %1$d</string>
+    <string name="msg_import_invalid">Invalid or corrupted backup file</string>
+    <string name="dialog_import_title">Import database</string>
+    <string name="dialog_import_summary">Found %1$d transactions and %2$d custom categories in the file. Current data will be replaced.</string>
+    <string name="action_import_replace">Restore</string>
+
+    <!-- Security & sign-in -->
+    <string name="menu_title_security">Security</string>
+    <string name="menu_set_password">Set password</string>
+    <string name="menu_set_password_sub">Protect access with password &amp; biometrics</string>
+    <string name="menu_change_password">Change password</string>
+    <string name="menu_change_password_sub">Update your sign-in password</string>
+    <string name="menu_remove_password">Remove password</string>
+    <string name="menu_remove_password_sub">Disable sign-in protection</string>
+    <string name="menu_biometric_login">Biometric sign-in</string>
+    <string name="menu_biometric_login_sub">Fingerprint or face unlock</string>
+    <string name="menu_lock_now">Lock now</string>
+    <string name="menu_lock_now_sub">Lock access until next sign-in</string>
+    <string name="dialog_set_password_title">Set password</string>
+    <string name="dialog_change_password_title">Change password</string>
+    <string name="dialog_remove_password_title">Remove password</string>
+    <string name="dialog_remove_password_subtitle">Enter your current password to disable sign-in and biometric protection.</string>
+    <string name="field_current_password">Current password</string>
+    <string name="field_new_password">Password</string>
+    <string name="field_confirm_password">Confirm password</string>
+    <string name="hint_password_min_length">At least 4 characters</string>
+    <string name="hint_biometric_unavailable">Biometrics not set up on this device</string>
+    <string name="error_password_too_short">Password must be at least 4 characters</string>
+    <string name="error_passwords_mismatch">Passwords do not match</string>
+    <string name="error_wrong_password">Incorrect password</string>
+    <string name="msg_password_set">Sign-in password set</string>
+    <string name="msg_password_changed">Password updated</string>
+    <string name="msg_password_removed">Password protection removed</string>
+    <string name="msg_biometric_enabled">Biometric sign-in enabled</string>
+    <string name="msg_biometric_disabled">Biometric sign-in disabled</string>
+    <string name="lock_screen_subtitle">Enter password or use biometrics</string>
+    <string name="lock_screen_password_only_subtitle">Enter password to access your finances</string>
+    <string name="action_unlock">Unlock</string>
+    <string name="action_unlock_biometric">Unlock with biometrics</string>
+    <string name="biometric_prompt_title">Sign in to VibeLedger</string>
+    <string name="biometric_prompt_subtitle">Verify your identity to access your ledger</string>
+    <string name="biometric_prompt_negative">Use password</string>
+    <string name="biometric_invalidated_message">Device biometrics changed. Sign in with your password to re-enable biometric unlock.</string>
+    <string name="biometric_crypto_error">Could not verify the biometric key. Please use your password.</string>
+    <string name="cd_toggle_password_visibility">Show or hide password</string>
+    <string name="cd_lock_badge">App protection badge</string>
+
+    <!-- Language -->
+    <string name="menu_title_language">Language</string>
+    <string name="menu_app_language">App language</string>
+    <string name="lang_russian">Русский</string>
+    <string name="lang_english">English</string>
+    <string name="cd_app_language">Select app language</string>
+
+    <!-- Appearance & themes -->
+    <string name="menu_title_theme">Theme</string>
+    <string name="theme_standard">Standard</string>
+    <string name="theme_standard_sub">Light emerald palette</string>
+    <string name="theme_sky_orange">Sky &amp; Orange</string>
+    <string name="theme_sky_orange_sub">Light sky blue &amp; orange palette</string>
+    <string name="theme_ocean_breeze">Azure Breeze</string>
+    <string name="theme_ocean_breeze_sub">Light azure blue &amp; lagoon teal palette</string>
+    <string name="cd_app_theme">Select app theme</string>
+
+    <!-- Version & diagnostics -->
+    <string name="menu_version_badge">v%1$s</string>
+    <string name="menu_app_version_full">Version %1$s (%2$d)</string>
+    <string name="menu_title_diagnostics">Diagnostics</string>
+    <string name="menu_error_log">Error log</string>
+    <string name="menu_error_log_empty_sub">No crashes or errors recorded</string>
+    <string name="menu_error_log_size_sub">View &amp; copy · %1$s</string>
+    <string name="menu_export_log">Export error log</string>
+    <string name="menu_export_log_sub">Save diagnostic report (.txt)</string>
+    <string name="dialog_error_log_title">Error log</string>
+    <string name="dialog_error_log_empty">No crashes or errors recorded. If the app crashes or encounters an error, a technical report will be saved locally here (without your financial data).</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_export">Export</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_close">Close</string>
+    <string name="msg_log_copied">Error log copied to clipboard</string>
+    <string name="msg_log_exported">Error log exported</string>
+    <string name="msg_log_export_error">Failed to export error log</string>
+    <string name="msg_log_cleared">Error log cleared</string>
+</resources>

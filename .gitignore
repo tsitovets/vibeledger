@@ -1,0 +1,54 @@
+# Gradle / Kotlin / IDE
+*.iml
+*.ipr
+*.iws
+.gradle
+.kotlin
+/local.properties
+/.idea
+/docs/codemie/
+.vscode/
+.fleet/
+.codemie
+.claude
+
+# Build outputs
+build/
+/captures
+.navigation/
+.externalNativeBuild
+.cxx
+.build-outputs/
+*.apk
+*.aab
+*.ap_
+*.aar
+*.dex
+*.class
+*.hprof
+*.log
+
+# AI Studio local workspace (scratch media, per-machine artifacts)
+.aistudio/
+
+# Secrets & signing
+local.properties
+.env
+.env.local
+.env.*.local
+debug.keystore
+*.jks
+*.keystore
+*.p12
+*.pem
+*.p8
+keystore.properties
+signing.properties
+google-services.json
+
+# OS cruft
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

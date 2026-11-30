@@ -21,7 +21,6 @@ Because the app does not declare the `INTERNET` permission, network access is un
 - [Requirements & build](#requirements--build)
 - [Running tests](#running-tests)
 - [Privacy & data isolation](#privacy--data-isolation)
-- [Known limitations](#known-limitations)
 
 ## Screenshots
 

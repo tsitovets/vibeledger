@@ -1102,8 +1102,7 @@ fun VibeLedgerApp(
                                 uiState = uiState,
                                 onSelectTimeFilter = viewModel::setTimeFilter,
                                 onSelectBreakdownType = viewModel::setBreakdownType,
-                                onOpenAddExpense = { viewModel.openAddSheet(TransactionType.EXPENSE) },
-                                onOpenAddIncome = { viewModel.openAddSheet(TransactionType.INCOME) },
+                                onOpenAddTransaction = { viewModel.openAddSheet(TransactionType.EXPENSE) },
                                 onEditTransaction = viewModel::openEditSheet,
                                 onDeleteTransaction = handleDeleteWithUndo,
                             )
@@ -1144,8 +1143,7 @@ fun VibeLedgerApp(
                                 uiState = uiState,
                                 onSelectSectionPeriod = viewModel::setSectionPeriod,
                                 onStepSectionPeriod = viewModel::stepSectionPeriod,
-                                onOpenAddExpense = { viewModel.openAddSheet(TransactionType.EXPENSE) },
-                                onOpenAddIncome = { viewModel.openAddSheet(TransactionType.INCOME) },
+                                onOpenAddTransaction = { viewModel.openAddSheet(TransactionType.EXPENSE) },
                             )
                         }
                     }

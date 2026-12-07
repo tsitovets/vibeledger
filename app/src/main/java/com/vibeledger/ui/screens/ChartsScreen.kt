@@ -46,8 +46,7 @@ fun ChartsScreen(
     uiState: LedgerUiState,
     onSelectSectionPeriod: (PeriodFilter) -> Unit,
     onStepSectionPeriod: (Int) -> Unit,
-    onOpenAddExpense: () -> Unit,
-    onOpenAddIncome: () -> Unit,
+    onOpenAddTransaction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val expenseBreakdown = uiState.sectionExpenseBreakdown
@@ -78,8 +77,7 @@ fun ChartsScreen(
                     title = stringResource(R.string.charts_empty_title),
                     subtitle = stringResource(R.string.charts_empty_subtitle),
                     showQuickActions = true,
-                    onAddExpense = onOpenAddExpense,
-                    onAddIncome = onOpenAddIncome,
+                    onAddTransaction = onOpenAddTransaction,
                     modifier = Modifier.widthIn(max = 680.dp),
                 )
             }
@@ -101,8 +99,7 @@ fun ChartsScreen(
                         title = stringResource(R.string.charts_empty_title),
                         subtitle = stringResource(R.string.charts_empty_subtitle),
                         showQuickActions = true,
-                        onAddExpense = onOpenAddExpense,
-                        onAddIncome = onOpenAddIncome,
+                        onAddTransaction = onOpenAddTransaction,
                         modifier = Modifier.widthIn(max = 680.dp),
                     )
                 }

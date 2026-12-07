@@ -6,31 +6,24 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.TrendingDown
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -55,8 +48,7 @@ import com.vibeledger.ui.theme.LocalFinanceColors
 @Composable
 fun BalanceHeroCard(
     summary: LedgerSummary,
-    onAddExpense: () -> Unit,
-    onAddIncome: () -> Unit,
+    onAddTransaction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val financeColors = LocalFinanceColors.current
@@ -239,37 +231,25 @@ fun BalanceHeroCard(
                     )
                 }
 
-                // Quick Action Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                // Primary Quick Add Button
+                Surface(
+                    onClick = onAddTransaction,
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                        .testTag("hero_add_transaction_button"),
                 ) {
-                    HeroActionButton(
-                        contentDescription = stringResource(R.string.action_add_income),
-                        signIcon = Icons.Rounded.Add,
-                        featureIcon = Icons.Rounded.TrendingUp,
-                        containerColor = financeColors.income,
-                        contentColor = Color.White,
-                        badgeBackground = Color.White.copy(alpha = 0.22f),
-                        borderColor = financeColors.income,
-                        onClick = onAddIncome,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("hero_add_income_button"),
-                    )
-                    HeroActionButton(
-                        contentDescription = stringResource(R.string.action_add_expense),
-                        signIcon = Icons.Rounded.Remove,
-                        featureIcon = Icons.Rounded.TrendingDown,
-                        containerColor = financeColors.expenseContainer,
-                        contentColor = financeColors.expense,
-                        badgeBackground = financeColors.expense.copy(alpha = 0.14f),
-                        borderColor = financeColors.expense.copy(alpha = 0.25f),
-                        onClick = onAddExpense,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("hero_add_expense_button"),
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = stringResource(R.string.cd_quick_add),
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(28.dp),
+                        )
+                    }
                 }
             }
         }
@@ -326,57 +306,6 @@ private fun BalanceSubStat(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun HeroActionButton(
-    contentDescription: String,
-    signIcon: androidx.compose.ui.graphics.vector.ImageVector,
-    featureIcon: androidx.compose.ui.graphics.vector.ImageVector,
-    containerColor: Color,
-    contentColor: Color,
-    badgeBackground: Color,
-    borderColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, borderColor),
-        modifier = modifier
-            .minimumInteractiveComponentSize()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(badgeBackground),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = signIcon,
-                    contentDescription = contentDescription,
-                    tint = contentColor,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                imageVector = featureIcon,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(22.dp),
-            )
         }
     }
 }

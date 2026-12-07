@@ -32,8 +32,7 @@ fun OverviewScreen(
     uiState: LedgerUiState,
     onSelectTimeFilter: (TimeFilter) -> Unit,
     onSelectBreakdownType: (TransactionType) -> Unit,
-    onOpenAddExpense: () -> Unit,
-    onOpenAddIncome: () -> Unit,
+    onOpenAddTransaction: () -> Unit,
     onEditTransaction: (TransactionEntity) -> Unit,
     onDeleteTransaction: (TransactionEntity) -> Unit,
     modifier: Modifier = Modifier,
@@ -58,8 +57,7 @@ fun OverviewScreen(
         item(key = "balance_hero") {
             BalanceHeroCard(
                 summary = uiState.summary,
-                onAddExpense = onOpenAddExpense,
-                onAddIncome = onOpenAddIncome,
+                onAddTransaction = onOpenAddTransaction,
                 modifier = Modifier
                     .widthIn(max = 680.dp)
                     .padding(bottom = 8.dp),
@@ -108,8 +106,7 @@ fun OverviewScreen(
                     title = stringResource(R.string.empty_overview_title),
                     subtitle = stringResource(R.string.empty_overview_subtitle),
                     showQuickActions = true,
-                    onAddExpense = onOpenAddExpense,
-                    onAddIncome = onOpenAddIncome,
+                    onAddTransaction = onOpenAddTransaction,
                     modifier = Modifier.widthIn(max = 680.dp),
                 )
             }

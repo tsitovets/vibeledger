@@ -1,8 +1,10 @@
 package com.vibeledger.ui.components
 
-import android.view.WindowManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,13 +37,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,18 +52,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
 import com.vibeledger.R
 import com.vibeledger.data.CategorySpec
 import com.vibeledger.data.CustomCategoryEntity
@@ -96,8 +94,17 @@ fun TransactionEditorSheet(
         timestampMillis: Long,
     ) -> Unit,
     onDelete: (TransactionEntity) -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    LaunchedEffect(state is EditorSheetState.Closed) {
+        if (state is EditorSheetState.Closed) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+        }
+    }
+
     if (state is EditorSheetState.Closed) return
+
+    BackHandler(onBack = onDismiss)
 
     val financeColors = LocalFinanceColors.current
     val editingTransaction = (state as? EditorSheetState.Edit)?.transaction
@@ -165,39 +172,19 @@ fun TransactionEditorSheet(
         else -> stringResource(R.string.sheet_title_add_income)
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
+    Surface(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures {} },
+        color = MaterialTheme.colorScheme.surface,
     ) {
-        val view = LocalView.current
-        val surfaceColor = MaterialTheme.colorScheme.surface
-        val useDarkSystemIcons = surfaceColor.luminance() > 0.5f
-        SideEffect {
-            val dialogWindow = (view.parent as? DialogWindowProvider)?.window
-            if (dialogWindow != null) {
-                dialogWindow.setLayout(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                )
-                dialogWindow.setDimAmount(0f)
-                WindowCompat.getInsetsController(dialogWindow, view).apply {
-                    isAppearanceLightStatusBars = useDarkSystemIcons
-                    isAppearanceLightNavigationBars = useDarkSystemIcons
-                }
-            }
-        }
-
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = surfaceColor,
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing),
+                modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
@@ -426,6 +413,14 @@ fun TransactionEditorSheet(
                     }
                 }
             }
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .widthIn(max = 640.dp)
+                    .padding(bottom = 84.dp),
+            )
         }
     }
 

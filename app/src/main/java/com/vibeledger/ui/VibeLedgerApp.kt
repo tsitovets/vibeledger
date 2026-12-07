@@ -174,6 +174,7 @@ fun VibeLedgerApp(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val editorSnackbarHostState = remember { SnackbarHostState() }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -375,7 +376,7 @@ fun VibeLedgerApp(
                 } else {
                     R.string.msg_category_deleted_income
                 }
-                snackbarHostState.showSnackbar(
+                editorSnackbarHostState.showSnackbar(
                     message = context.getString(messageRes),
                     duration = SnackbarDuration.Short,
                 )
@@ -386,7 +387,7 @@ fun VibeLedgerApp(
     val handleRenameCategory: (CategorySpec, String) -> Unit = { category, newName ->
         if (viewModel.renameCategory(category, newName)) {
             scope.launch {
-                snackbarHostState.showSnackbar(
+                editorSnackbarHostState.showSnackbar(
                     message = context.getString(R.string.msg_category_renamed),
                     duration = SnackbarDuration.Short,
                 )
@@ -394,155 +395,74 @@ fun VibeLedgerApp(
         }
     }
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            ModalDrawerSheet(
-                drawerContainerColor = MaterialTheme.colorScheme.surface,
-                modifier = Modifier
-                    .width(300.dp)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+    Box(modifier = Modifier.fillMaxSize()) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            gesturesEnabled = uiState.editorSheetState is EditorSheetState.Closed,
+            drawerContent = {
+                ModalDrawerSheet(
+                    drawerContainerColor = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier
+                        .width(300.dp)
+                        .verticalScroll(rememberScrollState()),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                    Column(
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(8.dp),
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = stringResource(
-                                    R.string.menu_version_badge,
-                                    BuildConfig.VERSION_NAME,
-                                ),
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                                    .testTag("menu_app_version"),
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary,
                             )
+                            Surface(
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(8.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.menu_version_badge,
+                                        BuildConfig.VERSION_NAME,
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier
+                                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                                        .testTag("menu_app_version"),
+                                )
+                            }
                         }
+                        Text(
+                            text = stringResource(R.string.menu_subtitle_local, uiState.totalStoredCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     Text(
-                        text = stringResource(R.string.menu_subtitle_local, uiState.totalStoredCount),
-                        style = MaterialTheme.typography.bodySmall,
+                        text = stringResource(R.string.menu_title_data),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                     )
-                }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = stringResource(R.string.menu_title_data),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-                )
-
-                NavigationDrawerItem(
-                    label = {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.menu_export_db),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                text = stringResource(R.string.menu_export_db_sub),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Outlined.FileUpload,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    selected = false,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        appLockManager.suppressNextAutoLock()
-                        val dateStamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                        exportLauncher.launch("vibeledger_backup_$dateStamp.json")
-                    },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                        .testTag("menu_export_db"),
-                )
-
-                NavigationDrawerItem(
-                    label = {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.menu_import_db),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                text = stringResource(R.string.menu_import_db_sub),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Outlined.FileDownload,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    selected = false,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        appLockManager.suppressNextAutoLock()
-                        importLauncher.launch(arrayOf("*/*"))
-                    },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                        .testTag("menu_import_db"),
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = stringResource(R.string.menu_title_security),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-                )
-
-                if (!lockState.isPasswordSet) {
                     NavigationDrawerItem(
                         label = {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = stringResource(R.string.menu_set_password),
+                                    text = stringResource(R.string.menu_export_db),
                                     style = MaterialTheme.typography.titleSmall,
                                 )
                                 Text(
-                                    text = stringResource(R.string.menu_set_password_sub),
+                                    text = stringResource(R.string.menu_export_db_sub),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -550,7 +470,7 @@ fun VibeLedgerApp(
                         },
                         icon = {
                             Icon(
-                                imageVector = Icons.Outlined.Lock,
+                                imageVector = Icons.Outlined.FileUpload,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
@@ -558,83 +478,273 @@ fun VibeLedgerApp(
                         selected = false,
                         onClick = {
                             scope.launch { drawerState.close() }
-                            isChangingPassword = false
-                            showSetPasswordDialog = true
+                            appLockManager.suppressNextAutoLock()
+                            val dateStamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                            exportLauncher.launch("vibeledger_backup_$dateStamp.json")
                         },
                         colors = NavigationDrawerItemDefaults.colors(
                             unselectedContainerColor = MaterialTheme.colorScheme.surface,
                         ),
                         modifier = Modifier
                             .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .testTag("menu_set_password"),
+                            .testTag("menu_export_db"),
                     )
-                } else {
-                    if (biometricAvailable) {
+
+                    NavigationDrawerItem(
+                        label = {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = stringResource(R.string.menu_import_db),
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                Text(
+                                    text = stringResource(R.string.menu_import_db_sub),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Outlined.FileDownload,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        },
+                        selected = false,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            appLockManager.suppressNextAutoLock()
+                            importLauncher.launch(arrayOf("*/*"))
+                        },
+                        colors = NavigationDrawerItemDefaults.colors(
+                            unselectedContainerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                            .testTag("menu_import_db"),
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = stringResource(R.string.menu_title_security),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+                    )
+
+                    if (!lockState.isPasswordSet) {
                         NavigationDrawerItem(
                             label = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.menu_biometric_login),
-                                            style = MaterialTheme.typography.titleSmall,
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.menu_biometric_login_sub),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Switch(
-                                        checked = lockState.isBiometricEnabled,
-                                        onCheckedChange = { enabled ->
-                                            appLockManager.setBiometricEnabled(enabled)
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar(
-                                                    message = context.getString(
-                                                        if (enabled) {
-                                                            R.string.msg_biometric_enabled
-                                                        } else {
-                                                            R.string.msg_biometric_disabled
-                                                        },
-                                                    ),
-                                                    duration = SnackbarDuration.Short,
-                                                )
-                                            }
-                                        },
-                                        modifier = Modifier.testTag("menu_biometric_switch"),
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.menu_set_password),
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.menu_set_password_sub),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             },
                             icon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.Fingerprint,
+                                    imageVector = Icons.Outlined.Lock,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                             },
                             selected = false,
                             onClick = {
-                                val next = !lockState.isBiometricEnabled
-                                appLockManager.setBiometricEnabled(next)
-                                scope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        message = context.getString(
-                                            if (next) {
-                                                R.string.msg_biometric_enabled
-                                            } else {
-                                                R.string.msg_biometric_disabled
+                                scope.launch { drawerState.close() }
+                                isChangingPassword = false
+                                showSetPasswordDialog = true
+                            },
+                            colors = NavigationDrawerItemDefaults.colors(
+                                unselectedContainerColor = MaterialTheme.colorScheme.surface,
+                            ),
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .testTag("menu_set_password"),
+                        )
+                    } else {
+                        if (biometricAvailable) {
+                            NavigationDrawerItem(
+                                label = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.menu_biometric_login),
+                                                style = MaterialTheme.typography.titleSmall,
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.menu_biometric_login_sub),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Switch(
+                                            checked = lockState.isBiometricEnabled,
+                                            onCheckedChange = { enabled ->
+                                                appLockManager.setBiometricEnabled(enabled)
+                                                scope.launch {
+                                                    snackbarHostState.showSnackbar(
+                                                        message = context.getString(
+                                                            if (enabled) {
+                                                                R.string.msg_biometric_enabled
+                                                            } else {
+                                                                R.string.msg_biometric_disabled
+                                                            },
+                                                        ),
+                                                        duration = SnackbarDuration.Short,
+                                                    )
+                                                }
                                             },
-                                        ),
-                                        duration = SnackbarDuration.Short,
+                                            modifier = Modifier.testTag("menu_biometric_switch"),
+                                        )
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Fingerprint,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
                                     )
+                                },
+                                selected = false,
+                                onClick = {
+                                    val next = !lockState.isBiometricEnabled
+                                    appLockManager.setBiometricEnabled(next)
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            message = context.getString(
+                                                if (next) {
+                                                    R.string.msg_biometric_enabled
+                                                } else {
+                                                    R.string.msg_biometric_disabled
+                                                },
+                                            ),
+                                            duration = SnackbarDuration.Short,
+                                        )
+                                    }
+                                },
+                                colors = NavigationDrawerItemDefaults.colors(
+                                    unselectedContainerColor = MaterialTheme.colorScheme.surface,
+                                ),
+                                modifier = Modifier
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                                    .testTag("menu_biometric_item"),
+                            )
+                        }
+
+                        NavigationDrawerItem(
+                            label = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.menu_change_password),
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.menu_change_password_sub),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Key,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                            selected = false,
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                isChangingPassword = true
+                                showSetPasswordDialog = true
+                            },
+                            colors = NavigationDrawerItemDefaults.colors(
+                                unselectedContainerColor = MaterialTheme.colorScheme.surface,
+                            ),
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .testTag("menu_change_password"),
+                        )
+
+                        NavigationDrawerItem(
+                            label = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.menu_remove_password),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.menu_remove_password_sub),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.LockOpen,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                )
+                            },
+                            selected = false,
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                showRemovePasswordDialog = true
+                            },
+                            colors = NavigationDrawerItemDefaults.colors(
+                                unselectedContainerColor = MaterialTheme.colorScheme.surface,
+                            ),
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .testTag("menu_remove_password"),
+                        )
+
+                        NavigationDrawerItem(
+                            label = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.menu_lock_now),
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.menu_lock_now_sub),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Lock,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                            selected = false,
+                            onClick = {
+                                scope.launch {
+                                    drawerState.close()
+                                    appLockManager.lockNow()
                                 }
                             },
                             colors = NavigationDrawerItemDefaults.colors(
@@ -642,106 +752,197 @@ fun VibeLedgerApp(
                             ),
                             modifier = Modifier
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
-                                .testTag("menu_biometric_item"),
+                                .testTag("menu_lock_now"),
                         )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Palette,
+                            contentDescription = stringResource(R.string.cd_app_theme),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.menu_title_theme),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ThemeOptionCard(
+                            title = stringResource(R.string.theme_standard),
+                            subtitle = stringResource(R.string.theme_standard_sub),
+                            primarySwatch = EmeraldPrimary,
+                            secondarySwatch = GoldTertiary,
+                            selected = currentTheme == AppTheme.STANDARD,
+                            onClick = { onChangeTheme(AppTheme.STANDARD) },
+                            modifier = Modifier.testTag("menu_theme_standard"),
+                        )
+                        ThemeOptionCard(
+                            title = stringResource(R.string.theme_sky_orange),
+                            subtitle = stringResource(R.string.theme_sky_orange_sub),
+                            primarySwatch = SkyPrimary,
+                            secondarySwatch = OrangeTertiary,
+                            selected = currentTheme == AppTheme.SKY_ORANGE,
+                            onClick = { onChangeTheme(AppTheme.SKY_ORANGE) },
+                            modifier = Modifier.testTag("menu_theme_sky_orange"),
+                        )
+                        ThemeOptionCard(
+                            title = stringResource(R.string.theme_ocean_breeze),
+                            subtitle = stringResource(R.string.theme_ocean_breeze_sub),
+                            primarySwatch = OceanPrimary,
+                            secondarySwatch = OceanSecondary,
+                            selected = currentTheme == AppTheme.OCEAN_BREEZE,
+                            onClick = { onChangeTheme(AppTheme.OCEAN_BREEZE) },
+                            modifier = Modifier.testTag("menu_theme_ocean_breeze"),
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = stringResource(R.string.menu_title_language),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Language,
+                                contentDescription = stringResource(R.string.cd_app_language),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = stringResource(R.string.menu_app_language),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                        }
+
+                        SingleChoiceSegmentedButtonRow(
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            val languages = AppLanguage.entries
+                            languages.forEachIndexed { index, language ->
+                                val labelRes = when (language) {
+                                    AppLanguage.RUSSIAN -> R.string.lang_russian
+                                    AppLanguage.ENGLISH -> R.string.lang_english
+                                }
+                                val tag = when (language) {
+                                    AppLanguage.RUSSIAN -> "menu_lang_ru"
+                                    AppLanguage.ENGLISH -> "menu_lang_en"
+                                }
+                                SegmentedButton(
+                                    selected = currentLanguage == language,
+                                    onClick = {
+                                        if (currentLanguage != language) {
+                                            onChangeLanguage(language)
+                                        }
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(
+                                        index = index,
+                                        count = languages.size,
+                                    ),
+                                    colors = SegmentedButtonDefaults.colors(
+                                        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        inactiveContainerColor = MaterialTheme.colorScheme.surface,
+                                        inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+                                    ),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag(tag),
+                                ) {
+                                    Text(
+                                        text = stringResource(labelRes),
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = stringResource(R.string.menu_title_diagnostics),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+                    )
+
+                    val errorLogSubtitle = if (hasErrorLogs) {
+                        stringResource(
+                            R.string.menu_error_log_size_sub,
+                            Formatter.formatShortFileSize(context, errorLogSizeBytes),
+                        )
+                    } else {
+                        stringResource(R.string.menu_error_log_empty_sub)
                     }
 
                     NavigationDrawerItem(
                         label = {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = stringResource(R.string.menu_change_password),
+                                    text = stringResource(R.string.menu_error_log),
                                     style = MaterialTheme.typography.titleSmall,
                                 )
                                 Text(
-                                    text = stringResource(R.string.menu_change_password_sub),
+                                    text = errorLogSubtitle,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (hasErrorLogs) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
                                 )
                             }
                         },
                         icon = {
                             Icon(
-                                imageVector = Icons.Outlined.Key,
+                                imageVector = Icons.Outlined.BugReport,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        selected = false,
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            isChangingPassword = true
-                            showSetPasswordDialog = true
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(
-                            unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                        ),
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .testTag("menu_change_password"),
-                    )
-
-                    NavigationDrawerItem(
-                        label = {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = stringResource(R.string.menu_remove_password),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                                Text(
-                                    text = stringResource(R.string.menu_remove_password_sub),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Outlined.LockOpen,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                        },
-                        selected = false,
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            showRemovePasswordDialog = true
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(
-                            unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                        ),
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .testTag("menu_remove_password"),
-                    )
-
-                    NavigationDrawerItem(
-                        label = {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = stringResource(R.string.menu_lock_now),
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                Text(
-                                    text = stringResource(R.string.menu_lock_now_sub),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Lock,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = if (hasErrorLogs) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                             )
                         },
                         selected = false,
                         onClick = {
                             scope.launch {
+                                refreshDiagnosticsSnapshot()
                                 drawerState.close()
-                                appLockManager.lockNow()
+                                showErrorLogDialog = true
                             }
                         },
                         colors = NavigationDrawerItemDefaults.colors(
@@ -749,298 +950,135 @@ fun VibeLedgerApp(
                         ),
                         modifier = Modifier
                             .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .testTag("menu_lock_now"),
+                            .testTag("menu_error_log"),
                     )
-                }
 
-                Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Palette,
-                        contentDescription = stringResource(R.string.cd_app_theme),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.menu_title_theme),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ThemeOptionCard(
-                        title = stringResource(R.string.theme_standard),
-                        subtitle = stringResource(R.string.theme_standard_sub),
-                        primarySwatch = EmeraldPrimary,
-                        secondarySwatch = GoldTertiary,
-                        selected = currentTheme == AppTheme.STANDARD,
-                        onClick = { onChangeTheme(AppTheme.STANDARD) },
-                        modifier = Modifier.testTag("menu_theme_standard"),
-                    )
-                    ThemeOptionCard(
-                        title = stringResource(R.string.theme_sky_orange),
-                        subtitle = stringResource(R.string.theme_sky_orange_sub),
-                        primarySwatch = SkyPrimary,
-                        secondarySwatch = OrangeTertiary,
-                        selected = currentTheme == AppTheme.SKY_ORANGE,
-                        onClick = { onChangeTheme(AppTheme.SKY_ORANGE) },
-                        modifier = Modifier.testTag("menu_theme_sky_orange"),
-                    )
-                    ThemeOptionCard(
-                        title = stringResource(R.string.theme_ocean_breeze),
-                        subtitle = stringResource(R.string.theme_ocean_breeze_sub),
-                        primarySwatch = OceanPrimary,
-                        secondarySwatch = OceanSecondary,
-                        selected = currentTheme == AppTheme.OCEAN_BREEZE,
-                        onClick = { onChangeTheme(AppTheme.OCEAN_BREEZE) },
-                        modifier = Modifier.testTag("menu_theme_ocean_breeze"),
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = stringResource(R.string.menu_title_language),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-                )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Language,
-                            contentDescription = stringResource(R.string.cd_app_language),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = stringResource(R.string.menu_app_language),
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                    }
-
-                    SingleChoiceSegmentedButtonRow(
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        val languages = AppLanguage.entries
-                        languages.forEachIndexed { index, language ->
-                            val labelRes = when (language) {
-                                AppLanguage.RUSSIAN -> R.string.lang_russian
-                                AppLanguage.ENGLISH -> R.string.lang_english
-                            }
-                            val tag = when (language) {
-                                AppLanguage.RUSSIAN -> "menu_lang_ru"
-                                AppLanguage.ENGLISH -> "menu_lang_en"
-                            }
-                            SegmentedButton(
-                                selected = currentLanguage == language,
-                                onClick = {
-                                    if (currentLanguage != language) {
-                                        onChangeLanguage(language)
-                                    }
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = languages.size,
-                                ),
-                                colors = SegmentedButtonDefaults.colors(
-                                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    inactiveContainerColor = MaterialTheme.colorScheme.surface,
-                                    inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag(tag),
-                            ) {
+                    NavigationDrawerItem(
+                        label = {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = stringResource(labelRes),
-                                    maxLines = 1,
+                                    text = stringResource(R.string.menu_export_log),
+                                    style = MaterialTheme.typography.titleSmall,
                                 )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = stringResource(R.string.menu_title_diagnostics),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-                )
-
-                val errorLogSubtitle = if (hasErrorLogs) {
-                    stringResource(
-                        R.string.menu_error_log_size_sub,
-                        Formatter.formatShortFileSize(context, errorLogSizeBytes),
-                    )
-                } else {
-                    stringResource(R.string.menu_error_log_empty_sub)
-                }
-
-                NavigationDrawerItem(
-                    label = {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.menu_error_log),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                text = errorLogSubtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (hasErrorLogs) {
-                                    MaterialTheme.colorScheme.error
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            )
-                        }
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Outlined.BugReport,
-                            contentDescription = null,
-                            tint = if (hasErrorLogs) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                        )
-                    },
-                    selected = false,
-                    onClick = {
-                        scope.launch {
-                            refreshDiagnosticsSnapshot()
-                            drawerState.close()
-                            showErrorLogDialog = true
-                        }
-                    },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                        .testTag("menu_error_log"),
-                )
-
-                NavigationDrawerItem(
-                    label = {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.menu_export_log),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                text = stringResource(R.string.menu_export_log_sub),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Description,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    selected = false,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        appLockManager.suppressNextAutoLock()
-                        val dateStamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                        exportErrorLogLauncher.launch("vibeledger_errors_$dateStamp.txt")
-                    },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                        .testTag("menu_export_error_log"),
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-        },
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val useNavigationRail = maxWidth >= 600.dp
-
-            Scaffold(
-                containerColor = MaterialTheme.colorScheme.background,
-                contentWindowInsets = WindowInsets.safeDrawing,
-                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-                topBar = {
-                    CenterAlignedTopAppBar(
-                        navigationIcon = {
-                            IconButton(
-                                onClick = { scope.launch { drawerState.open() } },
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("menu_drawer_button"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Menu,
-                                    contentDescription = stringResource(R.string.cd_open_menu),
+                                Text(
+                                    text = stringResource(R.string.menu_export_log_sub),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         },
-                        title = {
-                            val titleText = when (uiState.selectedTab) {
-                                LedgerTab.OVERVIEW -> stringResource(R.string.app_name)
-                                LedgerTab.EXPENSES -> stringResource(R.string.nav_expenses)
-                                LedgerTab.INCOME -> stringResource(R.string.nav_income)
-                                LedgerTab.CHARTS -> stringResource(R.string.nav_charts)
-                            }
-                            Text(
-                                text = titleText,
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Description,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         },
-                        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.background,
-                            titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        selected = false,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            appLockManager.suppressNextAutoLock()
+                            val dateStamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                            exportErrorLogLauncher.launch("vibeledger_errors_$dateStamp.txt")
+                        },
+                        colors = NavigationDrawerItemDefaults.colors(
+                            unselectedContainerColor = MaterialTheme.colorScheme.surface,
                         ),
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                            .testTag("menu_export_error_log"),
                     )
-                },
-                bottomBar = {
-                    if (!useNavigationRail) {
-                        Column {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                            NavigationBar(
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            },
+        ) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val useNavigationRail = maxWidth >= 600.dp
+
+                Scaffold(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    contentWindowInsets = WindowInsets.safeDrawing,
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                    topBar = {
+                        CenterAlignedTopAppBar(
+                            navigationIcon = {
+                                IconButton(
+                                    onClick = { scope.launch { drawerState.open() } },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("menu_drawer_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Menu,
+                                        contentDescription = stringResource(R.string.cd_open_menu),
+                                    )
+                                }
+                            },
+                            title = {
+                                val titleText = when (uiState.selectedTab) {
+                                    LedgerTab.OVERVIEW -> stringResource(R.string.app_name)
+                                    LedgerTab.EXPENSES -> stringResource(R.string.nav_expenses)
+                                    LedgerTab.INCOME -> stringResource(R.string.nav_income)
+                                    LedgerTab.CHARTS -> stringResource(R.string.nav_charts)
+                                }
+                                Text(
+                                    text = titleText,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                )
+                            },
+                            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.background,
+                                titleContentColor = MaterialTheme.colorScheme.onBackground,
+                            ),
+                        )
+                    },
+                    bottomBar = {
+                        if (!useNavigationRail) {
+                            Column {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                                NavigationBar(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    tonalElevation = 0.dp,
+                                ) {
+                                    navItems.forEach { item ->
+                                        val selected = uiState.selectedTab == item.tab
+                                        NavigationBarItem(
+                                            selected = selected,
+                                            onClick = { viewModel.selectTab(item.tab) },
+                                            icon = {
+                                                Icon(
+                                                    imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                                    contentDescription = stringResource(item.labelRes),
+                                                )
+                                            },
+                                            label = { Text(stringResource(item.labelRes)) },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            ),
+                                            modifier = Modifier.testTag(item.testTag),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    },
+                ) { innerPadding ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                    ) {
+                        if (useNavigationRail) {
+                            NavigationRail(
                                 containerColor = MaterialTheme.colorScheme.surface,
-                                tonalElevation = 0.dp,
+                                modifier = Modifier.fillMaxHeight(),
                             ) {
                                 navItems.forEach { item ->
                                     val selected = uiState.selectedTab == item.tab
-                                    NavigationBarItem(
+                                    NavigationRailItem(
                                         selected = selected,
                                         onClick = { viewModel.selectTab(item.tab) },
                                         icon = {
@@ -1050,7 +1088,7 @@ fun VibeLedgerApp(
                                             )
                                         },
                                         label = { Text(stringResource(item.labelRes)) },
-                                        colors = NavigationBarItemDefaults.colors(
+                                        colors = NavigationRailItemDefaults.colors(
                                             selectedIconColor = MaterialTheme.colorScheme.primary,
                                             selectedTextColor = MaterialTheme.colorScheme.primary,
                                             indicatorColor = MaterialTheme.colorScheme.primaryContainer,
@@ -1060,270 +1098,237 @@ fun VibeLedgerApp(
                                 }
                             }
                         }
-                    }
-                },
-            ) { innerPadding ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                ) {
-                    if (useNavigationRail) {
-                        NavigationRail(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            modifier = Modifier.fillMaxHeight(),
-                        ) {
-                            navItems.forEach { item ->
-                                val selected = uiState.selectedTab == item.tab
-                                NavigationRailItem(
-                                    selected = selected,
-                                    onClick = { viewModel.selectTab(item.tab) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                            contentDescription = stringResource(item.labelRes),
-                                        )
-                                    },
-                                    label = { Text(stringResource(item.labelRes)) },
-                                    colors = NavigationRailItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    ),
-                                    modifier = Modifier.testTag(item.testTag),
+
+                        Box(modifier = Modifier.weight(1f)) {
+                            when (uiState.selectedTab) {
+                                LedgerTab.OVERVIEW -> OverviewScreen(
+                                    uiState = uiState,
+                                    onSelectTimeFilter = viewModel::setTimeFilter,
+                                    onSelectBreakdownType = viewModel::setBreakdownType,
+                                    onOpenAddTransaction = { viewModel.openAddSheet(TransactionType.EXPENSE) },
+                                    onEditTransaction = viewModel::openEditSheet,
+                                    onDeleteTransaction = handleDeleteWithUndo,
+                                )
+
+                                LedgerTab.EXPENSES -> CategorySectionScreen(
+                                    type = TransactionType.EXPENSE,
+                                    sectionPeriod = uiState.sectionPeriod,
+                                    onSelectSectionPeriod = viewModel::setSectionPeriod,
+                                    onStepSectionPeriod = viewModel::stepSectionPeriod,
+                                    customCategories = uiState.customCategories,
+                                    categoryOverrides = uiState.categoryOverrides,
+                                    totalCents = uiState.sectionExpenseTotalCents,
+                                    transactions = uiState.expenseTransactions,
+                                    breakdown = uiState.sectionExpenseBreakdown,
+                                    selectedCategoryFilter = uiState.selectedExpenseCategoryFilter,
+                                    onToggleCategoryFilter = viewModel::toggleExpenseCategoryFilter,
+                                    onEditTransaction = viewModel::openEditSheet,
+                                    onDeleteTransaction = handleDeleteWithUndo,
+                                )
+
+                                LedgerTab.INCOME -> CategorySectionScreen(
+                                    type = TransactionType.INCOME,
+                                    sectionPeriod = uiState.sectionPeriod,
+                                    onSelectSectionPeriod = viewModel::setSectionPeriod,
+                                    onStepSectionPeriod = viewModel::stepSectionPeriod,
+                                    customCategories = uiState.customCategories,
+                                    categoryOverrides = uiState.categoryOverrides,
+                                    totalCents = uiState.sectionIncomeTotalCents,
+                                    transactions = uiState.incomeTransactions,
+                                    breakdown = uiState.sectionIncomeBreakdown,
+                                    selectedCategoryFilter = uiState.selectedIncomeCategoryFilter,
+                                    onToggleCategoryFilter = viewModel::toggleIncomeCategoryFilter,
+                                    onEditTransaction = viewModel::openEditSheet,
+                                    onDeleteTransaction = handleDeleteWithUndo,
+                                )
+
+                                LedgerTab.CHARTS -> ChartsScreen(
+                                    uiState = uiState,
+                                    onSelectSectionPeriod = viewModel::setSectionPeriod,
+                                    onStepSectionPeriod = viewModel::stepSectionPeriod,
+                                    onOpenAddTransaction = { viewModel.openAddSheet(TransactionType.EXPENSE) },
                                 )
                             }
-                        }
-                    }
-
-                    Box(modifier = Modifier.weight(1f)) {
-                        when (uiState.selectedTab) {
-                            LedgerTab.OVERVIEW -> OverviewScreen(
-                                uiState = uiState,
-                                onSelectTimeFilter = viewModel::setTimeFilter,
-                                onSelectBreakdownType = viewModel::setBreakdownType,
-                                onOpenAddTransaction = { viewModel.openAddSheet(TransactionType.EXPENSE) },
-                                onEditTransaction = viewModel::openEditSheet,
-                                onDeleteTransaction = handleDeleteWithUndo,
-                            )
-
-                            LedgerTab.EXPENSES -> CategorySectionScreen(
-                                type = TransactionType.EXPENSE,
-                                sectionPeriod = uiState.sectionPeriod,
-                                onSelectSectionPeriod = viewModel::setSectionPeriod,
-                                onStepSectionPeriod = viewModel::stepSectionPeriod,
-                                customCategories = uiState.customCategories,
-                                categoryOverrides = uiState.categoryOverrides,
-                                totalCents = uiState.sectionExpenseTotalCents,
-                                transactions = uiState.expenseTransactions,
-                                breakdown = uiState.sectionExpenseBreakdown,
-                                selectedCategoryFilter = uiState.selectedExpenseCategoryFilter,
-                                onToggleCategoryFilter = viewModel::toggleExpenseCategoryFilter,
-                                onEditTransaction = viewModel::openEditSheet,
-                                onDeleteTransaction = handleDeleteWithUndo,
-                            )
-
-                            LedgerTab.INCOME -> CategorySectionScreen(
-                                type = TransactionType.INCOME,
-                                sectionPeriod = uiState.sectionPeriod,
-                                onSelectSectionPeriod = viewModel::setSectionPeriod,
-                                onStepSectionPeriod = viewModel::stepSectionPeriod,
-                                customCategories = uiState.customCategories,
-                                categoryOverrides = uiState.categoryOverrides,
-                                totalCents = uiState.sectionIncomeTotalCents,
-                                transactions = uiState.incomeTransactions,
-                                breakdown = uiState.sectionIncomeBreakdown,
-                                selectedCategoryFilter = uiState.selectedIncomeCategoryFilter,
-                                onToggleCategoryFilter = viewModel::toggleIncomeCategoryFilter,
-                                onEditTransaction = viewModel::openEditSheet,
-                                onDeleteTransaction = handleDeleteWithUndo,
-                            )
-
-                            LedgerTab.CHARTS -> ChartsScreen(
-                                uiState = uiState,
-                                onSelectSectionPeriod = viewModel::setSectionPeriod,
-                                onStepSectionPeriod = viewModel::stepSectionPeriod,
-                                onOpenAddTransaction = { viewModel.openAddSheet(TransactionType.EXPENSE) },
-                            )
                         }
                     }
                 }
-            }
 
-            TransactionEditorSheet(
-                state = uiState.editorSheetState,
-                expenseCategories = uiState.expenseCategories,
-                incomeCategories = uiState.incomeCategories,
-                customCategories = uiState.customCategories,
-                onCreateCustomCategory = { type, name, iconKey, colorArgb, onCreated ->
-                    viewModel.addCustomCategory(type, name, iconKey, colorArgb) { newKey ->
-                        onCreated(newKey)
-                        scope.launch {
-                            snackbarHostState.showSnackbar(
-                                message = context.getString(R.string.msg_category_created),
-                                duration = SnackbarDuration.Short,
+                pendingImportData?.let { importData ->
+                    AlertDialog(
+                        onDismissRequest = { pendingImportData = null },
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(24.dp),
+                        title = {
+                            Text(
+                                text = stringResource(R.string.dialog_import_title),
+                                style = MaterialTheme.typography.headlineMedium,
                             )
-                        }
-                    }
-                },
-                onDeleteCustomCategory = viewModel::deleteCustomCategory,
-                onRenameCategory = handleRenameCategory,
-                onDeleteCategory = handleDeleteCategory,
-                onDismiss = viewModel::closeSheet,
-                onSave = { existingId, type, categoryKey, amountCents, note, timestampMillis ->
-                    viewModel.saveTransaction(
-                        existingId = existingId,
-                        type = type,
-                        categoryKey = categoryKey,
-                        amountCents = amountCents,
-                        note = note,
-                        timestampMillis = timestampMillis,
-                    )
-                    showSavedFeedback()
-                },
-                onDelete = handleDeleteWithUndo,
-            )
-
-            pendingImportData?.let { importData ->
-                AlertDialog(
-                    onDismissRequest = { pendingImportData = null },
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(24.dp),
-                    title = {
-                        Text(
-                            text = stringResource(R.string.dialog_import_title),
-                            style = MaterialTheme.typography.headlineMedium,
-                        )
-                    },
-                    text = {
-                        Text(
-                            text = stringResource(
-                                R.string.dialog_import_summary,
-                                importData.transactions.size,
-                                importData.customCategories.size,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    },
-                    confirmButton = {
-                        Button(
-                            onClick = {
-                                viewModel.restoreBackup(importData) { count ->
-                                    pendingImportData = null
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            message = context.getString(R.string.msg_import_success, count),
-                                            duration = SnackbarDuration.Short,
-                                        )
+                        },
+                        text = {
+                            Text(
+                                text = stringResource(
+                                    R.string.dialog_import_summary,
+                                    importData.transactions.size,
+                                    importData.customCategories.size,
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    viewModel.restoreBackup(importData) { count ->
+                                        pendingImportData = null
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                message = context.getString(R.string.msg_import_success, count),
+                                                duration = SnackbarDuration.Short,
+                                            )
+                                        }
                                     }
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("import_replace_button"),
+                            ) {
+                                Text(stringResource(R.string.action_import_replace))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { pendingImportData = null },
+                                modifier = Modifier.minimumInteractiveComponentSize(),
+                            ) {
+                                Text(stringResource(R.string.action_cancel))
+                            }
+                        },
+                    )
+                }
+
+                if (showSetPasswordDialog) {
+                    SetPasswordDialog(
+                        isChangingExisting = isChangingPassword,
+                        initialBiometricEnabled = lockState.isBiometricEnabled,
+                        biometricAvailability = biometricAvailability,
+                        onVerifyCurrentPassword = appLockManager::verifyPassword,
+                        onDismiss = { showSetPasswordDialog = false },
+                        onSavePassword = { newPassword, enableBiometric ->
+                            val wasChanging = isChangingPassword
+                            if (appLockManager.setPassword(newPassword, enableBiometric)) {
+                                showSetPasswordDialog = false
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        message = context.getString(
+                                            if (wasChanging) {
+                                                R.string.msg_password_changed
+                                            } else {
+                                                R.string.msg_password_set
+                                            },
+                                        ),
+                                        duration = SnackbarDuration.Short,
+                                    )
                                 }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .testTag("import_replace_button"),
-                        ) {
-                            Text(stringResource(R.string.action_import_replace))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(
-                            onClick = { pendingImportData = null },
-                            modifier = Modifier.minimumInteractiveComponentSize(),
-                        ) {
-                            Text(stringResource(R.string.action_cancel))
-                        }
-                    },
-                )
-            }
+                            }
+                        },
+                    )
+                }
 
-            if (showSetPasswordDialog) {
-                SetPasswordDialog(
-                    isChangingExisting = isChangingPassword,
-                    initialBiometricEnabled = lockState.isBiometricEnabled,
-                    biometricAvailability = biometricAvailability,
-                    onVerifyCurrentPassword = appLockManager::verifyPassword,
-                    onDismiss = { showSetPasswordDialog = false },
-                    onSavePassword = { newPassword, enableBiometric ->
-                        val wasChanging = isChangingPassword
-                        if (appLockManager.setPassword(newPassword, enableBiometric)) {
-                            showSetPasswordDialog = false
+                if (showRemovePasswordDialog) {
+                    RemovePasswordDialog(
+                        onDismiss = { showRemovePasswordDialog = false },
+                        onConfirmRemove = { currentPassword ->
+                            val removed = appLockManager.removePassword(currentPassword)
+                            if (removed) {
+                                showRemovePasswordDialog = false
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        message = context.getString(R.string.msg_password_removed),
+                                        duration = SnackbarDuration.Short,
+                                    )
+                                }
+                            }
+                            removed
+                        },
+                    )
+                }
+
+                if (showErrorLogDialog) {
+                    ErrorLogDialog(
+                        logText = errorLogText,
+                        hasLogs = hasErrorLogs,
+                        onCopy = {
                             scope.launch {
+                                val exportText = withContext(Dispatchers.IO) {
+                                    OfflineErrorLogger.buildExportText(context)
+                                }
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(
+                                    ClipData.newPlainText("VibeLedger error log", exportText),
+                                )
                                 snackbarHostState.showSnackbar(
-                                    message = context.getString(
-                                        if (wasChanging) {
-                                            R.string.msg_password_changed
-                                        } else {
-                                            R.string.msg_password_set
-                                        },
-                                    ),
+                                    message = context.getString(R.string.msg_log_copied),
                                     duration = SnackbarDuration.Short,
                                 )
                             }
-                        }
-                    },
-                )
-            }
-
-            if (showRemovePasswordDialog) {
-                RemovePasswordDialog(
-                    onDismiss = { showRemovePasswordDialog = false },
-                    onConfirmRemove = { currentPassword ->
-                        val removed = appLockManager.removePassword(currentPassword)
-                        if (removed) {
-                            showRemovePasswordDialog = false
+                        },
+                        onExport = {
+                            appLockManager.suppressNextAutoLock()
+                            val dateStamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                            exportErrorLogLauncher.launch("vibeledger_errors_$dateStamp.txt")
+                        },
+                        onClear = {
                             scope.launch {
+                                withContext(Dispatchers.IO) {
+                                    OfflineErrorLogger.clearLogs(context)
+                                }
+                                refreshDiagnosticsSnapshot()
                                 snackbarHostState.showSnackbar(
-                                    message = context.getString(R.string.msg_password_removed),
+                                    message = context.getString(R.string.msg_log_cleared),
                                     duration = SnackbarDuration.Short,
                                 )
                             }
-                        }
-                        removed
-                    },
-                )
-            }
-
-            if (showErrorLogDialog) {
-                ErrorLogDialog(
-                    logText = errorLogText,
-                    hasLogs = hasErrorLogs,
-                    onCopy = {
-                        scope.launch {
-                            val exportText = withContext(Dispatchers.IO) {
-                                OfflineErrorLogger.buildExportText(context)
-                            }
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(
-                                ClipData.newPlainText("VibeLedger error log", exportText),
-                            )
-                            snackbarHostState.showSnackbar(
-                                message = context.getString(R.string.msg_log_copied),
-                                duration = SnackbarDuration.Short,
-                            )
-                        }
-                    },
-                    onExport = {
-                        appLockManager.suppressNextAutoLock()
-                        val dateStamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                        exportErrorLogLauncher.launch("vibeledger_errors_$dateStamp.txt")
-                    },
-                    onClear = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                OfflineErrorLogger.clearLogs(context)
-                            }
-                            refreshDiagnosticsSnapshot()
-                            snackbarHostState.showSnackbar(
-                                message = context.getString(R.string.msg_log_cleared),
-                                duration = SnackbarDuration.Short,
-                            )
-                        }
-                    },
-                    onDismiss = { showErrorLogDialog = false },
-                )
+                        },
+                        onDismiss = { showErrorLogDialog = false },
+                    )
+                }
             }
         }
+
+        TransactionEditorSheet(
+            state = uiState.editorSheetState,
+            expenseCategories = uiState.expenseCategories,
+            incomeCategories = uiState.incomeCategories,
+            customCategories = uiState.customCategories,
+            onCreateCustomCategory = { type, name, iconKey, colorArgb, onCreated ->
+                viewModel.addCustomCategory(type, name, iconKey, colorArgb) { newKey ->
+                    onCreated(newKey)
+                    scope.launch {
+                        editorSnackbarHostState.showSnackbar(
+                            message = context.getString(R.string.msg_category_created),
+                            duration = SnackbarDuration.Short,
+                        )
+                    }
+                }
+            },
+            onDeleteCustomCategory = viewModel::deleteCustomCategory,
+            onRenameCategory = handleRenameCategory,
+            onDeleteCategory = handleDeleteCategory,
+            onDismiss = viewModel::closeSheet,
+            onSave = { existingId, type, categoryKey, amountCents, note, timestampMillis ->
+                viewModel.saveTransaction(
+                    existingId = existingId,
+                    type = type,
+                    categoryKey = categoryKey,
+                    amountCents = amountCents,
+                    note = note,
+                    timestampMillis = timestampMillis,
+                )
+                showSavedFeedback()
+            },
+            onDelete = handleDeleteWithUndo,
+            snackbarHostState = editorSnackbarHostState,
+        )
     }
 }
 

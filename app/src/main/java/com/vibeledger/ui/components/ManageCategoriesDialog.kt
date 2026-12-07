@@ -144,8 +144,8 @@ fun ManageCategoriesDialog(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 340.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .heightIn(max = 360.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     items(
                         items = activeCategories,
@@ -160,18 +160,18 @@ fun ManageCategoriesDialog(
 
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, financeColors.cardBorder),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(
-                                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                                modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(34.dp)
+                                        .size(28.dp)
                                         .clip(CircleShape)
                                         .background(category.color.copy(alpha = 0.16f)),
                                     contentAlignment = Alignment.Center,
@@ -180,7 +180,7 @@ fun ManageCategoriesDialog(
                                         imageVector = category.icon,
                                         contentDescription = null,
                                         tint = category.color,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier.size(15.dp),
                                     )
                                 }
 

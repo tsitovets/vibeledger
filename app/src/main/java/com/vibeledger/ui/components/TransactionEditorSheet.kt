@@ -249,6 +249,41 @@ fun TransactionEditorSheet(
                     }
 
                     OutlinedTextField(
+                        value = noteText,
+                        onValueChange = { noteText = it.take(Formatters.MAX_NOTE_LENGTH) },
+                        label = { Text(stringResource(R.string.field_note)) },
+                        placeholder = { Text(stringResource(R.string.field_note_placeholder)) },
+                        supportingText = {
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.CenterEnd,
+                            ) {
+                                Text(
+                                    text = "${noteText.length}/${Formatters.MAX_NOTE_LENGTH}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Sentences,
+                            imeAction = ImeAction.Next,
+                        ),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("sheet_note_input"),
+                    )
+
+                    // Date & time selectors
+                    DateTimePickerRow(
+                        timestampMillis = timestampMillis,
+                        onTimestampChange = { timestampMillis = it },
+                        tagPrefix = "sheet",
+                    )
+
+                    OutlinedTextField(
                         value = amountText,
                         onValueChange = {
                             amountText = Formatters.sanitizeDecimalInput(it)
@@ -265,7 +300,7 @@ fun TransactionEditorSheet(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Decimal,
-                            imeAction = ImeAction.Next,
+                            imeAction = ImeAction.Done,
                         ),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
@@ -307,41 +342,6 @@ fun TransactionEditorSheet(
                         selectedKey = selectedCategoryKey,
                         onSelectCategory = { selectedCategoryKey = it },
                         onAddCustomCategory = { createCategoryInitialType = selectedType },
-                    )
-
-                    OutlinedTextField(
-                        value = noteText,
-                        onValueChange = { noteText = it.take(Formatters.MAX_NOTE_LENGTH) },
-                        label = { Text(stringResource(R.string.field_note)) },
-                        placeholder = { Text(stringResource(R.string.field_note_placeholder)) },
-                        supportingText = {
-                            androidx.compose.foundation.layout.Box(
-                                modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.CenterEnd,
-                            ) {
-                                Text(
-                                    text = "${noteText.length}/${Formatters.MAX_NOTE_LENGTH}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Sentences,
-                            imeAction = ImeAction.Done,
-                        ),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("sheet_note_input"),
-                    )
-
-                    // Date & time selectors
-                    DateTimePickerRow(
-                        timestampMillis = timestampMillis,
-                        onTimestampChange = { timestampMillis = it },
-                        tagPrefix = "sheet",
                     )
                 }
 
